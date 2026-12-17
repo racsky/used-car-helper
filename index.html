@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B45309">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="二手车避坑助手">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<title>二手车避坑助手 · 调表/泡水/火烧/事故自查</title>
+<style>
+:root{
+  --bg:#F5F7FA;--card:#FFF;--ink:#1A2733;--sub:#6B7B8C;--dim:#9AA7B4;--line:#E6EBF0;
+  --brand:#B45309;--brand-d:#92400E;--brand-l:#FEF3E6;
+  --ok:#0F9D6E;--ok-l:#E7F7F1;--warn:#D97706;--warn-l:#FEF5E7;--bad:#DC2626;--bad-l:#FDECEC;
+  --blue:#2563EB;--blue-l:#EBF1FE;--radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#EEF1F5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);overscroll-behavior-y:contain}
+.tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+
+header{background:var(--card);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 15px 0;position:sticky;top:0;z-index:20}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hd-t{font-size:17px;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.hd-t .mk{width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#D97706,#B45309);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 7px rgba(180,83,9,.3)}
+.hd-t .mk svg{width:17px;height:17px}
+.hd-s{font-size:10px;color:var(--dim);margin-top:3px}
+.hd-pill{border:1px solid var(--line);background:#FAFBFC;color:var(--sub);border-radius:20px;padding:5px 10px;font-size:10px;cursor:pointer;font-family:inherit;white-space:nowrap}
+
+.tabs{display:flex;gap:0;margin-top:11px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:transparent;color:var(--sub);font-size:12.5px;font-weight:600;padding:9px 11px 11px;cursor:pointer;font-family:inherit;position:relative;white-space:nowrap;flex:1;text-align:center}
+.tabs button.on{color:var(--brand-d)}
+.tabs button.on:after{content:"";position:absolute;left:22%;right:22%;bottom:-1px;height:2.5px;background:var(--brand);border-radius:3px}
+
+main{padding:13px 14px 0}
+section{display:none}
+section.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:12px}
+.ct{font-size:12px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.ct .hint{font-size:10px;color:var(--dim);font-weight:400}
+
+/* HERO banner */
+.banner{background:linear-gradient(135deg,#B45309,#92400E);border:0;color:#fff;position:relative;overflow:hidden;border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.banner:before{content:"";position:absolute;width:150px;height:150px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-50px;top:-60px}
+.banner .lab{font-size:10px;color:#F5D9B8;letter-spacing:.6px}
+.banner .big{font-size:19px;font-weight:700;margin:5px 0 4px;line-height:1.35}
+.banner .desc{font-size:11px;color:#F3DAC0;line-height:1.65;max-width:95%}
+
+/* notice */
+.notice{background:var(--brand-l);border:1px solid #F2D9B8;border-radius:10px;padding:10px 11px;font-size:10.5px;color:var(--brand-d);line-height:1.65;margin-bottom:12px}
+.notice b{font-weight:700}
+
+/* inputs */
+.fld label{display:block;font-size:10px;color:var(--sub);margin-bottom:5px}
+.inp{width:100%;border:1px solid var(--line);background:#FAFCFD;border-radius:9px;padding:10px 11px;font-size:14px;color:var(--ink);outline:none;font-family:inherit;font-variant-numeric:tabular-nums}
+.inp:focus{border-color:var(--brand);background:#fff}
+select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%236B7B8C' stroke-width='1.5'/></svg>");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px;font-size:13px}
+select option{background:#fff;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:9px;padding:11px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;background:var(--brand);color:#fff;width:100%}
+.btn:active{opacity:.85}
+.btn.ghost{background:#fff;color:var(--sub);border:1px solid var(--line)}
+.btn.sm{padding:8px 11px;font-size:11.5px;width:auto}
+
+/* VIN result */
+.vin-out{margin-top:12px}
+.vin-badge{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;padding:8px 10px;border-radius:8px;margin-bottom:10px}
+.vin-badge.ok{background:var(--ok-l);color:var(--ok)}
+.vin-badge.bad{background:var(--bad-l);color:var(--bad)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kv .cell{background:#FAFBFC;border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.kv .cell span{display:block;font-size:9.5px;color:var(--dim);margin-bottom:3px}
+.kv .cell b{font-size:14px;font-weight:700;color:var(--ink)}
+.kv .cell b.sm{font-size:12.5px}
+.vin-seg{display:flex;gap:3px;margin-top:11px;font-size:8px;text-align:center}
+.vin-seg div{border-radius:5px;padding:6px 2px;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap}
+.vin-seg .s1{background:#B45309;flex:3}.vin-seg .s2{background:#6B7B8C;flex:5}.vin-seg .s3{background:#D97706;flex:1}.vin-seg .s4{background:#2563EB;flex:1}.vin-seg .s5{background:#0F9D6E;flex:6}
+
+/* mile */
+.mile-hero{text-align:center;padding:6px 0 2px}
+.mile-hero .lbl{font-size:10px;color:var(--sub)}
+.mile-hero .num{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1.15;margin:4px 0}
+.mile-hero .num small{font-size:13px;font-weight:500;color:var(--sub);letter-spacing:0;margin-left:3px}
+.mile-hero .avg{font-size:11px;color:var(--dim)}
+.scale{margin-top:16px}
+.scale-bar{height:11px;border-radius:11px;background:linear-gradient(90deg,#DC2626 0%,#F59E0B 16%,#0F9D6E 22%,#0F9D6E 50%,#F59E0B 62%,#DC2626 100%);position:relative;opacity:.9}
+.scale-bar i{position:absolute;top:-5px;width:3px;height:21px;background:#1A2733;border-radius:2px;box-shadow:0 0 0 2px #fff;transition:left .35s}
+.scale-lb{display:flex;justify-content:space-between;font-size:9px;color:var(--dim);margin-top:6px}
+.verdict{margin-top:15px;border-radius:10px;padding:12px 13px;font-size:11.5px;line-height:1.65}
+.verdict.ok{background:var(--ok-l);color:#0B6E4F}
+.verdict.warn{background:var(--warn-l);color:#9A5B04}
+.verdict.bad{background:var(--bad-l);color:#B02020}
+.verdict b{font-size:13px;display:block;margin-bottom:3px}
+
+/* checklist */
+.check-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.check-head .prog{font-size:10px;color:var(--dim)}
+.pill-tab{display:flex;gap:6px;margin-bottom:12px}
+.pill-tab button{flex:1;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:9px;padding:8px 3px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+.pill-tab button.on{color:#fff;border-color:transparent}
+.pill-tab button.on.water{background:var(--blue)}
+.pill-tab button.on.fire{background:var(--bad)}
+.pill-tab button.on.acc{background:var(--warn)}
+.ck-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #F0F3F6;cursor:pointer}
+.ck-item:last-child{border-bottom:0}
+.ck-box{flex:none;width:19px;height:19px;border:1.5px solid #CBD5E0;border-radius:5px;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ck-item.hit .ck-box{background:var(--bad);border-color:var(--bad)}
+.ck-box svg{width:12px;height:12px;opacity:0}
+.ck-item.hit .ck-box svg{opacity:1}
+.ck-tx{font-size:11.5px;color:var(--ink);line-height:1.5}
+.ck-item.hit .ck-tx{color:var(--sub);text-decoration:line-through}
+.risk{margin-top:2px;border-radius:12px;padding:14px;color:#fff;position:relative;overflow:hidden}
+.risk:before{content:"";position:absolute;width:120px;height:120px;border:1px solid rgba(255,255,255,.15);border-radius:50%;right:-40px;top:-50px}
+.risk.lv0{background:linear-gradient(135deg,#0F9D6E,#0B7D56)}
+.risk.lv1{background:linear-gradient(135deg,#D97706,#B45309)}
+.risk.lv2{background:linear-gradient(135deg,#EA580C,#C2410C)}
+.risk.lv3{background:linear-gradient(135deg,#DC2626,#991B1B)}
+.risk .rt{font-size:10px;color:rgba(255,255,255,.8);letter-spacing:.5px}
+.risk .rl{font-size:20px;font-weight:700;margin:3px 0 5px}
+.risk .rd{font-size:11px;color:rgba(255,255,255,.9);line-height:1.6}
+.risk .rc{display:flex;gap:7px;margin-top:11px}
+.risk .rc span{flex:1;background:rgba(255,255,255,.16);border-radius:7px;padding:6px 4px;text-align:center;font-size:10px}
+.risk .rc span b{display:block;font-size:15px;font-weight:700}
+
+/* guide */
+.gd-sec{margin-bottom:6px}
+.gd-sec h4{font-size:11.5px;color:var(--brand-d);margin:0 0 9px;display:flex;align-items:center;gap:6px}
+.gd-sec h4 .dot{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.ch{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
+.ch .ic{flex:none;width:32px;height:32px;border-radius:9px;background:var(--brand-l);color:var(--brand-d);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.ch .body{min-width:0}
+.ch .body .t{font-size:12px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.ch .body .t em{font-style:normal;font-size:9px;font-weight:600;padding:2px 6px;border-radius:10px;white-space:nowrap}
+.ch .body .t em.free{background:var(--ok-l);color:var(--ok)}
+.ch .body .t em.paid{background:var(--warn-l);color:var(--warn)}
+.ch .body .t em.must{background:var(--bad-l);color:var(--bad)}
+.ch .body .d{font-size:10.5px;color:var(--sub);line-height:1.6;margin-top:3px}
+.ch .body .tip{font-size:10px;color:var(--dim);line-height:1.55;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line)}
+.warnbox{background:var(--bad-l);border:1px solid #F5C6C6;border-radius:11px;padding:12px;margin-bottom:12px}
+.warnbox h4{font-size:12px;color:var(--bad);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.warnbox ul{margin:0;padding-left:17px}
+.warnbox li{font-size:11px;color:#8A2B2B;line-height:1.75}
+
+.foot{padding:6px 4px 0;font-size:9.5px;color:var(--dim);line-height:1.7}
+.foot b{color:var(--sub);font-weight:600}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#1A2733;color:#fff;font-size:12px;padding:10px 16px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="hd">
+    <div>
+      <div class="hd-t"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg></span>二手车避坑助手</div>
+      <div class="hd-s">调表 · 泡水 · 火烧 · 事故 自查参考</div>
+    </div>
+    <button class="hd-pill" id="discBtn">免责说明</button>
+  </div>
+  <div class="tabs">
+    <button class="on" data-tab="vin">VIN解析</button>
+    <button data-tab="mile">调表推断</button>
+    <button data-tab="check">现场验车</button>
+    <button data-tab="guide">查询渠道</button>
+  </div>
+</header>
+
+<main>
+<!-- ========== VIN ========== -->
+<section id="vin" class="active">
+  <div class="banner">
+    <div class="lab">VIN · 车辆识别代号</div>
+    <div class="big">17位车架号，读出它的「出身」</div>
+    <div class="desc">输入挡风玻璃左下角或行驶证上的17位VIN，可解析生产年份、产地、厂家并校验真伪。全程本地计算，不上传。</div>
+  </div>
+  <div class="notice"><b>为什么先看VIN：</b>车架号相当于车辆身份证，第10位直接标出出厂年份。把年份和车商说的里程、上牌时间一对，调表常常露馅。</div>
+
+  <div class="card">
+    <div class="ct">输入车架号 <span class="hint">不含字母 I / O / Q</span></div>
+    <input class="inp tnum" id="vinIn" maxlength="17" placeholder="例如 LFV3A23C5L3012345" autocomplete="off" spellcheck="false" style="letter-spacing:1px;text-transform:uppercase">
+    <div style="display:flex;gap:8px;margin-top:11px">
+      <button class="btn" id="vinGo">解析 VIN</button>
+      <button class="btn ghost sm" id="vinDemo">示例</button>
+    </div>
+    <div class="vin-out" id="vinOut" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">VIN 各段含义 <span class="hint">点上面解析看结果</span></div>
+    <div class="vin-seg">
+      <div class="s1">1-3位<br>厂家</div>
+      <div class="s2">4-8位<br>车辆特征</div>
+      <div class="s3">9位<br>校验</div>
+      <div class="s4">10位<br>年份</div>
+      <div class="s5">11-17位<br>序列号</div>
+    </div>
+    <div style="font-size:10px;color:var(--dim);line-height:1.7;margin-top:11px">第9位是校验位，按 ISO 3779 规则算出的结果与第9位不符，说明VIN被篡改或抄错。第10位年份码30年一循环，工具会列出所有可能年份。</div>
+  </div>
+</section>
+
+<!-- ========== MILE ========== -->
+<section id="mile">
+  <div class="banner">
+    <div class="lab">里程合理性推断</div>
+    <div class="big">一年该跑多少公里？</div>
+    <div class="desc">家用车正常约 1–2.5 万公里/年。表显里程除以车龄，明显偏低就可能是调表，明显偏高可能是营运车。这里只做算术参考，不能替代实车检测。</div>
+  </div>
+
+  <div class="card">
+    <div class="ct">填写信息 <span class="hint" id="vinHint"></span></div>
+    <div class="grid2">
+      <div class="fld"><label>上牌年份</label><select class="inp" id="mYear"></select></div>
+      <div class="fld"><label>上牌月份</label><select class="inp" id="mMonth"></select></div>
+    </div>
+    <div class="fld" style="margin-top:11px"><label>当前表显里程（公里）</label><input class="inp tnum" id="mMile" type="number" inputmode="numeric" placeholder="例如 58000"></div>
+    <button class="btn" id="mGo" style="margin-top:12px">推断里程合理性</button>
+
+    <div id="mOut" style="display:none">
+      <div class="mile-hero">
+        <div class="lbl">表显对应年均里程</div>
+        <div class="num tnum"><span id="mAvg">--</span><small>公里/年</small></div>
+        <div class="avg" id="mDetail">--</div>
+      </div>
+      <div class="scale">
+        <div class="scale-bar"><i id="mDot" style="left:30%"></i></div>
+        <div class="scale-lb"><span>0</span><span>0.8万</span><span>2.5万</span><span>5万+</span></div>
+      </div>
+      <div class="verdict" id="mVerdict"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">调表还会留哪些破绽 <span class="hint">交叉验证</span></div>
+    <div style="font-size:11px;color:var(--sub);line-height:1.85">
+      · <b>磨损与里程不符</b>：5万公里却方向盘、座椅、踏板磨得发亮<br>
+      · <b>轮胎/刹车片</b>：生产日期与年份对不上，或磨损程度差异大<br>
+      · <b>维保记录</b>：4S店记录里的里程应随时间递增，出现回落即调表<br>
+      · <b>仪表盘</b>：仔细看是否有拆装、螺丝拧动、数字跳段痕迹<br>
+      · <b>保单记录</b>：往年车险保单上的里程数可作佐证
+    </div>
+  </div>
+</section>
+
+<!-- ========== CHECK ========== -->
+<section id="check">
+  <div class="banner">
+    <div class="lab">现场验车清单</div>
+    <div class="big">买车前，动手查这 24 处</div>
+    <div class="desc">到现场照着逐项检查，发现异常就勾选。泡水、火烧多为「一票否决」，命中多项直接放弃。清单依据常见车商翻新手法整理。</div>
+  </div>
+
+  <div class="notice"><b>使用建议：</b>看车别急，带个手电筒。安全带一定要全部抽到底，地毯要掀开摸隔音棉。发现异常勾选后，下方自动给出风险等级。勾选状态仅存本机。</div>
+
+  <div class="card">
+    <div class="check-head">
+      <div class="pill-tab" style="flex:1;margin:0">
+        <button class="on water" data-cat="water">泡水车</button>
+        <button class="fire" data-cat="fire">火烧车</button>
+        <button class="acc" data-cat="accident">事故车</button>
+      </div>
+    </div>
+    <div class="check-head" style="margin-bottom:4px">
+      <span style="font-size:11px;font-weight:700" id="catTitle">泡水车 · 检查点</span>
+      <span class="prog" id="catProg">已勾 0 项</span>
+    </div>
+    <div id="ckList"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn ghost" id="ckReset">清空本类</button>
+      <button class="btn ghost" id="ckResetAll">全部清空</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;border:0;background:transparent;margin-bottom:0">
+    <div class="risk lv0" id="riskBox">
+      <div class="rt">综合风险评级</div>
+      <div class="rl" id="riskLabel">尚未勾选异常</div>
+      <div class="rd" id="riskDesc">逐项检查上方清单，勾选发现的异常，这里会给出风险建议。</div>
+      <div class="rc">
+        <span>泡水<b id="cntWater">0</b></span>
+        <span>火烧<b id="cntFire">0</b></span>
+        <span>事故<b id="cntAcc">0</b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== GUIDE ========== -->
+<section id="guide">
+  <div class="banner">
+    <div class="lab">正规查询渠道</div>
+    <div class="big">数据不免费，但这几条路可靠</div>
+    <div class="desc">出险、维保、过户记录都在官方或授权系统里，个人无法真正「免费一键查全档案」。下面按可靠度列出渠道，避开车商钓鱼链接。</div>
+  </div>
+
+  <div class="warnbox">
+    <h4>⚠ 先记住这几条保命规则</h4>
+    <ul>
+      <li>价格明显低于市场价的车，多半有硬伤，别贪便宜。</li>
+      <li>拒绝「先交定金才能看车/查档」，正规车商不当场收定金。</li>
+      <li>合同必须写清「无重大事故、无泡水、无火烧，不符则退车退款」，口头承诺无效。</li>
+      <li>查车辆登记证（大绿本）、行驶证、车主身份证是否一致，核对过户次数。</li>
+      <li>任何要你短信验证码查档的网页，都可能是套取信息的钓鱼站。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="gd-sec">
+      <h4><span class="dot"></span>自己就能做（免费/低成本）</h4>
+      <div class="ch"><div class="ic">01</div><div class="body">
+        <div class="t">交管 12123 App <em class="free">免费</em></div>
+        <div class="d">官方渠道。查违章、车辆状态、检验有效期，输入车牌+发动机号后六位即可。</div>
+        <div class="tip">可在现场让车主当场登录查询，避免对方提供截图造假。</div>
+      </div></div>
+      <div class="ch"><div class="ic">02</div><div class="body">
+        <div class="t">现场验车清单 <em class="free">免费</em></div>
+        <div class="d">就是本工具「现场验车」页：安全带、地毯、备胎槽、防火墙等24处自查。泡水火烧痕迹再怎么翻新也难全抹掉。</div>
+        <div class="tip">建议手机录视频留存，作为后续维权证据。</div>
+      </div></div>
+      <div class="ch"><div class="ic">03</div><div class="body">
+        <div class="t">VIN + 里程算术核对 <em class="free">免费</em></div>
+        <div class="d">用本工具解析VIN年份、推断年均里程，和车商说法对比，不合理就直接追问。</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="gd-sec">
+      <h4><span class="dot"></span>权威历史记录（需授权/付费）</h4>
+      <div class="ch"><div class="ic">04</div><div class="body">
+        <div class="t">4S 店维保记录 <em class="paid">付费/需车主</em></div>
+        <div class="d">凭VIN到品牌4S店或官方App查保养里程与时间，是判断调表最硬的证据——里程出现回落必是调表。</div>
+        <div class="tip">让车主一起查，或委托第三方平台查（几十元）。</div>
+      </div></div>
+      <div class="ch"><div class="ic">05</div><div class="body">
+        <div class="t">保险公司出险记录 <em class="paid">付费/需车主</em></div>
+        <div class="d">理赔记录会写明事故、水淹、火烧报案与定损金额，是识别事故/泡水/火烧车最直接的数据。</div>
+        <div class="tip">需车主授权；正规第三方查询平台可凭VIN查询。</div>
+      </div></div>
+      <div class="ch"><div class="ic">06</div><div class="body">
+        <div class="t">第三方车辆历史报告 <em class="paid">付费</em></div>
+        <div class="d">查博士、车300等平台出具车辆历史报告，汇总出险、维保、过户、里程，几十到百元不等。</div>
+        <div class="tip">选有口碑的平台，报告能对应到具体VIN，别信来路不明的「内部数据」。</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="gd-sec">
+      <h4><span class="dot"></span>最稳妥：第三方独立检测</h4>
+      <div class="ch"><div class="ic">07</div><div class="body">
+        <div class="t">专业验车机构到场检测 <em class="must">强烈建议</em></div>
+        <div class="d">用漆膜仪测全车漆面、举升机看底盘纵梁、读故障码。几百元出书面检测报告，是新手最省心的一道保险。</div>
+        <div class="tip">选独立第三方（不与车商合作）、出具盖章报告、支持复检的机构。</div>
+      </div></div>
+      <div class="ch"><div class="ic">08</div><div class="body">
+        <div class="t">合同兜底 <em class="must">必须</em></div>
+        <div class="d">哪怕-detected全部正常，也要把「无重大事故/泡水/火烧，否则退一赔三」写进合同。这是最后的法律防线。</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>说明</b>：本工具为本地离线辅助参考，所有 input 不联网、不上传。平台名称仅作渠道类型举例，不代表推荐或背书。<br>
+    <b>免责</b>：结果仅为算术与经验推断，无法替代专业检测和权威数据，不构成购车决策依据。据此产生的交易风险由用户自行承担。
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ============ 常量 ============ */
+const $=id=>document.getElementById(id);
+const VIN_MAP={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9};
+const VIN_W=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];
+const CHECK_CH=['0','1','2','3','4','5','6','7','8','9','X'];
+const YEAR_CODE={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:9,K:10,L:11,M:12,N:13,P:14,R:15,S:16,T:17,V:18,W:19,X:20,Y:21,'1':22,'2':23,'3':24,'4':25,'5':26,'6':27,'7':28,'8':29,'9':30};
+const REGION={'1':'美国','2':'加拿大','3':'墨西哥','4':'美国','5':'美国','6':'澳大利亚','7':'新西兰','9':'巴西/土耳其','J':'日本','K':'韩国','L':'中国','S':'英国','T':'瑞士','V':'法国/意大利/西班牙','W':'德国','Y':'瑞典','Z':'意大利'};
+const WMI={LFV:'一汽-大众',LSV:'上汽大众',LSG:'上汽通用',LZW:'上汽通用五菱',LHG:'广汽本田',LVH:'东风本田',LBV:'华晨宝马',LE4:'北京奔驰',LFP:'一汽轿车/红旗',LS5:'长安汽车',LGB:'东风汽车',WBA:'宝马(德国)',WBS:'宝马M(德国)',WDB:'奔驰(德国)',WDD:'奔驰(德国)',WVW:'大众(德国)',WAU:'奥迪(德国)',JTH:'雷克萨斯(日本)',JT1:'丰田(日本)',JM1:'马自达(日本)',KMH:'现代(韩国)'};
+
+const CATS={
+  water:{name:'泡水车',items:[
+    '安全带全部抽到底：有水渍、霉斑或褪色',
+    '座椅滑轨与底部金属：有锈迹或泥沙',
+    '点烟器、USB口、中控内部：有泥沙/锈',
+    '掀开地毯：下面隔音棉潮湿、发霉',
+    '方向盘管柱、踏板：异常光亮或有锈',
+    '后备箱备胎槽：有水痕、锈迹或淤泥',
+    '发动机舱保险盒内：有泥沙或水渍',
+    '关窗静置后车内：有霉味或浓消毒水味'
+  ]},
+  fire:{name:'火烧车',items:[
+    '发动机舱线束：有更换、包扎或焦黑',
+    '防火墙/隔音棉：有熏黑、熔化痕迹',
+    '机舱塑料件：异常新、脆化或变色',
+    '全车漆面：局部重喷、明显色差',
+    '车门/窗户橡胶密封条：硬化或有焦味',
+    '保险丝盒：有焦黑、熔化或更换',
+    '内饰顶棚/地毯：有烟熏色或焦味',
+    '大灯/尾灯：外壳熔化、灯脚发黄'
+  ]},
+  accident:{name:'事故车',items:[
+    'A/B/C柱：有切割、焊接或重新喷漆',
+    '防撞梁、水箱框架：变形或更换',
+    '车门/机盖/后备箱盖：缝隙不均、螺丝拧动',
+    '纵梁、底盘：有变形、褶皱或修复',
+    '安全气囊：仪表故障灯亮或气囊被换',
+    '全车玻璃：生产日期不一致/晚于整车',
+    '用漆膜仪：漆面厚度差异过大',
+    '试驾：跑偏、异响、方向盘抖动'
+  ]}
+};
+
+/* ============ 状态 ============ */
+const S={cat:'water',vinYear:null};
+let checked=loadChecked();
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000)}
+function loadChecked(){try{return JSON.parse(localStorage.getItem('ucChecked')||'{"water":[],"fire":[],"accident":[]}')}catch(e){return {water:[],fire:[],accident:[]}}}
+function saveChecked(){try{localStorage.setItem('ucChecked',JSON.stringify(checked))}catch(e){}}
+
+/* ============ 导航 ============ */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+$('discBtn').onclick=()=>{
+  alert('免责说明\n\n本工具为本地离线辅助参考，所有输入不联网、不上传。\n\nVIN解析、里程推断、验车清单均为算术与经验性提示，无法替代专业检测和权威数据查询，不构成购车决策依据。交易风险由用户自行承担。');
+};
+
+/* ============ VIN ============ */
+function checkDigit(v){
+  let sum=0;
+  for(let i=0;i<17;i++){
+    const c=v[i],val=(i===8)?0:(/\d/.test(c)?+c:VIN_MAP[c]);
+    if(val==null)return null;
+    sum+=val*VIN_W[i];
+  }
+  return CHECK_CH[sum%11];
+}
+function yearsFor(code){
+  const b=YEAR_CODE[code];if(!b)return [];
+  const first=1980+b-1,now=new Date().getFullYear(),a=[];
+  for(let y=first;y<=now+1;y+=30)a.push(y);
+  return a;
+}
+function renderVin(v){
+  const out=$('vinOut');
+  if(v.length!==17){out.style.display='block';out.innerHTML='<div class="vin-badge bad">需输入完整 17 位车架号（当前 '+v.length+' 位）</div>';return}
+  if(/[IOQ]/.test(v)){out.style.display='block';out.innerHTML='<div class="vin-badge bad">VIN 不含字母 I / O / Q，请核对输入</div>';return}
+  const yc=v[9],years=yearsFor(yc);
+  const cd=checkDigit(v),ok=(cd===v[8]);
+  const region=REGION[v[0]]||'—';
+  const wmi=WMI[v.slice(0,3)]||'未收录（前3位 '+v.slice(0,3)+'）';
+  const yHtml=years.length?years.join(' / ')+' 年':'无法识别';
+  const mostLikely=years.length?years.filter(y=>y<=new Date().getFullYear()+1).slice(-1)[0]:null;
+  S.vinYear=mostLikely;
+  $('vinHint').textContent=S.vinYear?('VIN 解析年份 '+S.vinYear):'';
+  out.style.display='block';
+  out.innerHTML=
+    '<div class="vin-badge '+(ok?'ok':'bad')+'">'+
+      (ok?'✓ 校验位通过，VIN 格式有效':'✕ 校验位不符（应为 '+cd+'，实为 '+v[8]+'），可能被篡改或抄错')+
+    '</div>'+
+    '<div class="kv">'+
+      '<div class="cell"><span>生产年份（第10位 '+yc+'）</span><b class="sm">'+yHtml+'</b></div>'+
+      '<div class="cell"><span>产地（第1位 '+v[0]+'）</span><b>'+region+'</b></div>'+
+      '<div class="cell" style="grid-column:1/-1"><span>制造厂家（前3位 WMI）</span><b class="sm">'+wmi+'</b></div>'+
+      '<div class="cell" style="grid-column:1/-1"><span>校验位（第9位）</span><b class="sm">'+v[8]+' · '+(ok?'有效':'无效')+'</b></div>'+
+    '</div>'+
+    (mostLikely?'<button class="btn ghost sm" id="useYear" style="margin-top:11px">用 '+mostLikely+' 年去推断里程 →</button>':'')+
+    '<div style="font-size:9.5px;color:var(--dim);line-height:1.6;margin-top:9px">WMI 厂家库仅收录常见品牌，未收录不代表假车。年份30年循环，请结合车况判断是哪一轮。</div>';
+  const ub=$('useYear');if(ub)ub.onclick=()=>{
+    document.querySelector('[data-tab="mile"]').click();
+    if($('mYear'))$('mYear').value=mostLikely;
+    toast('已带入上牌年份 '+mostLikely);
+  };
+}
+$('vinGo').onclick=()=>{const v=$('vinIn').value.trim().toUpperCase().replace(/\s/g,'');$('vinIn').value=v;renderVin(v)};
+$('vinDemo').onclick=()=>{$('vinIn').value='LFV3A23C5L3012345';$('vinIn').focus();toast('已填入示例，点解析查看')};
+$('vinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('vinGo').click()});
+
+/* ============ MILE ============ */
+(function initMile(){
+  const cur=new Date().getFullYear(),y=$('mYear'),mo=$('mMonth');
+  for(let i=cur;i>=cur-30;i--){const o=document.createElement('option');o.value=i;o.textContent=i+'年';y.appendChild(o)}
+  y.value=cur-5;
+  for(let i=1;i<=12;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'月';mo.appendChild(o)}
+  mo.value=6;
+})();
+$('mGo').onclick=()=>{
+  const y=+$('mYear').value,m=+$('mMonth').value,mile=parseFloat($('mMile').value);
+  if(!isFinite(mile)||mile<0){toast('请输入表显里程');return}
+  const now=new Date(),months=(now.getFullYear()-y)*12+(now.getMonth()+1-m);
+  if(months<=0){toast('上牌时间不能晚于现在');return}
+  const years=months/12,avg=mile/years;
+  $('mOut').style.display='block';
+  $('mAvg').textContent=Math.round(avg).toLocaleString('zh-CN');
+  $('mDetail').textContent='表显 '+mile.toLocaleString('zh-CN')+' km · 车龄 '+years.toFixed(1)+' 年';
+  const pos=Math.max(2,Math.min(98,avg/50000*100));$('mDot').style.left=pos+'%';
+  const v=$('mVerdict');
+  if(avg<8000){
+    v.className='verdict bad';
+    v.innerHTML='<b>⚠ 年均里程偏低，存在调表嫌疑</b>年均不足 0.8 万公里，明显低于家用车常态。高度怀疑表显被调小，务必查4S维保记录里历年里程是否递增，并用漆膜仪、磨损程度交叉验证。';
+  }else if(avg<25000){
+    v.className='verdict ok';
+    v.innerHTML='<b>✓ 处于家用车正常范围</b>年均 0.8–2.5 万公里属常见家用强度，里程本身未见明显异常。但仍需结合维保记录与实车磨损确认，单看数字不足以排除调表。';
+  }else if(avg<40000){
+    v.className='verdict warn';
+    v.innerHTML='<b>! 年均里程偏高</b>年均超过 2.5 万公里，可能是长途通勤、营运用车或调大了里程。留意是否为网约车/出租车退役车，检查底盘、轮胎磨损。';
+  }else{
+    v.className='verdict bad';
+    v.innerHTML='<b>⚠ 年均里程明显偏高</b>年均超过 4 万公里，多为高强度营运车辆。车况损耗大，剩余寿命与残值需重新评估，谨慎入手。';
+  }
+};
+$('mMile').addEventListener('keydown',e=>{if(e.key==='Enter')$('mGo').click()});
+
+/* ============ CHECK ============ */
+function renderCat(){
+  const c=CATS[S.cat],list=$('ckList');
+  $('catTitle').textContent=c.name+' · 检查点';
+  list.innerHTML=c.items.map((t,i)=>{
+    const hit=checked[S.cat].indexOf(i)>=0;
+    return '<div class="ck-item'+(hit?' hit':'')+'" data-i="'+i+'">'+
+      '<div class="ck-box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5L19 7"/></svg></div>'+
+      '<div class="ck-tx">'+t+'</div></div>';
+  }).join('');
+  $('catProg').textContent='已勾 '+checked[S.cat].length+' 项';
+  list.querySelectorAll('.ck-item').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i,arr=checked[S.cat],p=arr.indexOf(i);
+    if(p>=0)arr.splice(p,1);else arr.push(i);
+    saveChecked();renderCat();renderRisk();
+  });
+}
+document.querySelectorAll('.pill-tab button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.pill-tab button').forEach(x=>{
+    x.classList.remove('on','water','fire','acc');
+  });
+  b.classList.add('on',b.dataset.cat);
+  S.cat=b.dataset.cat;renderCat();
+});
+$('ckReset').onclick=()=>{checked[S.cat]=[];saveChecked();renderCat();renderRisk();toast('已清空「'+CATS[S.cat].name+'」')};
+$('ckResetAll').onclick=()=>{checked={water:[],fire:[],accident:[]};saveChecked();renderCat();renderRisk();toast('已全部清空')};
+function renderRisk(){
+  const w=checked.water.length,f=checked.fire.length,a=checked.accident.length;
+  $('cntWater').textContent=w;$('cntFire').textContent=f;$('cntAcc').textContent=a;
+  const box=$('riskBox'),lab=$('riskLabel'),desc=$('riskDesc');
+  let lv,title,text;
+  if(w>=2||f>=2){
+    lv=3;title='极高风险 · 建议放弃';
+    text=(w>=2?'已发现 '+w+' 处泡水痕迹':'')+(f>=2?(w>=2?'、':'')+'发现 '+f+' 处火烧痕迹':'')+'。泡水/火烧属结构性硬伤，翻新也难根治，维修成本高、安全隐患大。别碰。';
+  }else if(a>=3){
+    lv=2;title='高风险 · 疑似重大事故车';
+    text='命中 '+a+' 处事故痕迹，可能伤及车身结构（A/B/C柱或纵梁）。结构受损车安全性大幅下降，建议直接放弃；若坚持，务必先做第三方检测。';
+  }else if((w===1&&f===1)||a===2||w===1||f===1){
+    lv=1;title='需重点核查';
+    text='发现少量可疑痕迹，尚不能定性。针对勾选项逐一深挖：查该部位维保/出险记录，或请专业机构用漆膜仪、举升机复检，确认后再决定。';
+  }else if(a===1){
+    lv=1;title='需重点核查';
+    text='发现 1 处事故相关疑点。多数轻微剐蹭不影响安全，但要确认是否伤及结构件。建议查维修记录并用漆膜仪测量。';
+  }else if(w+f+a===0){
+    lv=0;title='尚未勾选异常';
+    text='逐项检查上方清单，勾选发现的异常，这里会给出风险建议。没有异常也不代表绝对没问题。';
+  }else{
+    lv=0;title='未见明显异常';
+    text='清单检查未发现显著疑点。仍建议查维保/出险记录、做第三方检测，并把车况写进合同兜底。';
+  }
+  box.className='risk lv'+lv;lab.textContent=title;desc.textContent=text;
+}
+
+/* ============ 启动 ============ */
+renderCat();renderRisk();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
