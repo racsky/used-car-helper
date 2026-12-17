@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "二手车避坑助手 · 调表/泡水/火烧/事故自查",
+  "short_name": "二手车避坑",
+  "description": "VIN车架号解析、里程调表推断、泡水/火烧/事故现场验车清单、正规查询渠道导航。纯本地离线，不上传隐私。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7FA",
+  "theme_color": "#B45309",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
